@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crypto & P2P Terminal v2.0 — Neon Minimalist Edition</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-main: #0b0813;
+            --bg-card: rgba(24, 18, 40, 0.68);
+            --bg-input: rgba(36, 28, 58, 0.72);
+            --accent: #8b5cf6;
+            --accent-light: #a78bfa;
+            --accent-hover: #7c3aed;
+            --accent-soft: rgba(139, 92, 246, 0.22);
+            --border: rgba(139, 92, 246, 0.26);
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --green: #10b981;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 12px 12px 98px 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.45;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* =========================================================
+           БЕЛЫЕ МИНИМАЛИСТИЧНЫЕ НЕОНОВЫЕ SVG-ИКОНКИ
+           ========================================================= */
+        .ni {
+            width: 16px;
+            height: 16px;
+            stroke: #ffffff;
+            stroke-width: 1.85;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            vertical-align: -3px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 9px rgba(139, 92, 246, 0.65));
+            transition: transform 0.28s var(--ease-bounce), filter 0.28s ease;
+        }
+
+        .ni-sm {
+            width: 13.5px;
+            height: 13.5px;
+            vertical-align: -2px;
+        }
+
+        .ni-lg {
+            width: 20px;
+            height: 20px;
+            vertical-align: -4px;
+        }
+
+        .nav-btn .ni {
+            width: 20px;
+            height: 20px;
+            stroke: rgba(255, 255, 255, 0.65);
+            filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.2));
+        }
+
+        .nav-btn.active .ni {
+            stroke: #ffffff;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 14px rgba(139, 92, 246, 0.95));
+            transform: translateY(-2px) scale(1.1);
+        }
+
+        .chip .ni {
+            width: 14px;
+            height: 14px;
+            margin-right: 5px;
+            stroke: rgba(255, 255, 255, 0.78);
+        }
+
+        .chip.active .ni {
+            stroke: #ffffff;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 12px rgba(139, 92, 246, 0.9));
+        }
+
+        .title-flex {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* =========================================================
+           АНИМИРОВАННЫЙ ФОН С НАШИМ ЛОГОТИПОМ (photo1.png / /logo)
+           ========================================================= */
+        .bg-logo-stage {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 35%, rgba(46, 16, 101, 0.45) 0%, rgba(11, 8, 19, 0.96) 75%);
+        }
+
+        .bg-logo-ambient {
+            position: absolute;
+            width: 115vw;
+            height: 115vw;
+            max-width: 560px;
+            max-height: 560px;
+            background-image: url('/logo');
+            background-size: cover;
+            background-position: center;
+            filter: blur(55px) saturate(190%);
+            opacity: 0.16;
+            border-radius: 50%;
+            animation: ambientRotate 26s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        .bg-logo-watermark {
+            position: relative;
+            width: 72vw;
+            height: 72vw;
+            max-width: 310px;
+            max-height: 310px;
+            object-fit: contain;
+            border-radius: 28px;
+            opacity: 0.13;
+            filter: drop-shadow(0 0 35px rgba(139, 92, 246, 0.55));
+            animation: floatWatermark 7s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(48px);
+            opacity: 0.22;
+            animation: orbFloat 12s ease-in-out infinite alternate;
+        }
+        .bg-orb.orb-1 {
+            width: 180px;
+            height: 180px;
+            background: #8b5cf6;
+            top: 8%;
+            left: -40px;
+        }
+        .bg-orb.orb-2 {
+            width: 210px;
+            height: 210px;
+            background: #ec4899;
+            bottom: 14%;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatWatermark {
+            0%, 100% {
+                transform: translateY(0px) scale(1) rotate(0deg);
+                opacity: 0.12;
+            }
+            50% {
+                transform: translateY(-14px) scale(1.04) rotate(1.5deg);
+                opacity: 0.18;
+            }
+        }
+
+        @keyframes ambientRotate {
+            0% { transform: scale(0.95) rotate(0deg); }
+            100% { transform: scale(1.12) rotate(18deg); }
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(24px, -28px) scale(1.15); }
+        }
+
+        /* =========================================================
+           ШАПКА И ЭФФЕКТ МАТОВОГО СТЕКЛА (GLASSMORPHISM)
+           ========================================================= */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(30, 22, 50, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 12px 14px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            margin-bottom: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            animation: slideDownHeader 0.55s var(--ease-spring) both;
+        }
+
+        @keyframes slideDownHeader {
+            from {
+                opacity: 0;
+                transform: translateY(-18px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-logo-wrap {
+            position: relative;
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--accent), #ec4899, var(--accent));
+            background-size: 200% 200%;
+            animation: borderGlow 4s ease infinite;
+            box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .brand img {
+            width: 100%;
+            height: 100%;
+            border-radius: 11px;
+            object-fit: cover;
+            background: var(--bg-input);
+            display: block;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.2px;
+            background: linear-gradient(90deg, #ffffff, #ddd6fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .tier-badge {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: #fff;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            box-shadow: 0 0 16px rgba(139, 92, 246, 0.55);
+            letter-spacing: 0.4px;
+            animation: pulseBadge 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { box-shadow: 0 0 14px rgba(139, 92, 246, 0.45); transform: scale(1); }
+            50% { box-shadow: 0 0 22px rgba(139, 92, 246, 0.8); transform: scale(1.04); }
+        }
+
+        /* =========================================================
+           ПОД-ВКЛАДКИ (CHIPS) С ПЛАВНЫМ ОТКЛИКОМ
+           ========================================================= */
+        .subtabs {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .subtabs::-webkit-scrollbar { display: none; }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(25, 20, 38, 0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.28s var(--ease-spring);
+        }
+
+        .chip:active {
+            transform: scale(0.93);
+        }
+
+        .chip.active {
+            background: var(--accent-soft);
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================
+           СТЕКЛЯННЫЕ КАРТОЧКИ И КАСКАДНЫЕ АНИМАЦИИ ЭЛЕМЕНТОВ
+           ========================================================= */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s var(--ease-spring), border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(139, 92, 246, 0.28);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 11px 0;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .stat-box {
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s var(--ease-spring);
+        }
+        .stat-box:active {
+            transform: scale(0.97);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .item-row {
+            background: var(--bg-input);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 14px;
+            padding: 12px 13px;
+            margin-bottom: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+            animation: rowFadeIn 0.42s var(--ease-spring) both;
+        }
+
+        .item-row:hover {
+            border-color: rgba(139, 92, 246, 0.35);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .item-row:active {
+            transform: scale(0.985);
+        }
+
+        @keyframes rowFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .spread-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.25);
+        }
+
+        .badge-warn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(245, 158, 11, 0.16);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 11px;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .badge-danger {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(239, 68, 68, 0.18);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 11px;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .badge-rest {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(59, 130, 246, 0.18);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 11px;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+        }
+
+        /* =========================================================
+           ИНПУТЫ И КНОПКИ С БЛИКОМ И ПРУЖИНОЙ
+           ========================================================= */
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+        }
+
+        .btn {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.22s var(--ease-bounce), box-shadow 0.25s ease, opacity 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+        }
+
+        .btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transform: skewX(-20deg);
+            animation: btnShine 6s ease-in-out infinite;
+        }
+
+        @keyframes btnShine {
+            0%, 75% { left: -100%; }
+            100% { left: 160%; }
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 9px;
+            width: auto;
+            box-shadow: none;
+        }
+        .btn-sm::after { display: none; }
+
+        .btn-outline {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.2);
+        }
+        .btn-outline::after { display: none; }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: none;
+        }
+        .btn-danger::after { display: none; }
+
+        .spin-anim {
+            animation: spin360 0.65s var(--ease-spring);
+        }
+        @keyframes spin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-wrap {
+            background: rgba(255, 255, 255, 0.08);
+            height: 9px;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 7px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.65s var(--ease-spring);
+            position: relative;
+        }
+
+        /* =========================================================
+           НИЖНЯЯ НАВИГАЦИЯ И ПЛАВНЫЕ ПЕРЕХОДЫ СТРАНИЦ
+           ========================================================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(16, 12, 28, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 6px 13px 6px;
+            z-index: 100;
+            box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.45);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: all 0.28s var(--ease-bounce);
+        }
+
+        .nav-btn:active .ni {
+            transform: scale(0.85);
+        }
+
+        .nav-btn.active {
+            color: #fff;
+            background: var(--accent-soft);
+            box-shadow: inset 0 0 14px rgba(139, 92, 246, 0.3);
+        }
+
+        .section-page {
+            display: none;
+            opacity: 0;
+        }
+
+        .section-page.active {
+            display: block;
+            animation: pageTransitionIn 0.42s var(--ease-spring) forwards;
+        }
+
+        .subtab-pane {
+            animation: subPaneFade 0.35s var(--ease-spring) forwards;
+        }
+
+        @keyframes pageTransitionIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes subPaneFade {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Уведомление (Toast) */
+        #toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px) scale(0.9);
+            background: rgba(46, 16, 101, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.32s var(--ease-bounce);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(139, 92, 246, 0.5);
+            max-width: 92%;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.42);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: monospace;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            word-break: break-all;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        code:active {
+            background: rgba(139, 92, 246, 0.4);
+            border-color: #ffffff;
+        }
+
+        .chart-line-anim {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawChartLine 1.2s var(--ease-spring) forwards;
+        }
+        @keyframes drawChartLine {
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Анимированный задний фон с логотипом проекта (photo1.png / /logo) -->
+    <div class="bg-logo-stage" aria-hidden="true">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-logo-ambient"></div>
+        <img src="/logo" alt="" class="bg-logo-watermark" onerror="this.src='https://placehold.co/300x300/8b5cf6/ffffff?text=P2P'">
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- Шапка с логотипом photo1.png -->
+    <div class="header">
+        <div class="brand">
+            <div class="brand-logo-wrap">
+                <img src="/logo" alt="Logo" onerror="this.src='https://placehold.co/44x44/8b5cf6/ffffff?text=P2P'">
+            </div>
+            <div>
+                <h1 class="brand-title">Crypto & P2P Terminal</h1>
+                <div class="brand-sub" id="user-greeting">Загрузка профиля...</div>
+            </div>
+        </div>
+        <div class="tier-badge" id="user-tier-badge">FREE</div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 1: РЫНОК (СПОТ, ФАНДИНГ, РАДАР И БУДИЛЬНИКИ)
+         ========================================================= -->
+    <div id="page-market" class="section-page active">
+        <div class="subtabs">
+            <button class="chip active" onclick="switchSubTab('market', 'spot', this)">
+                <svg class="ni"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>Спот-Арбитраж</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('market', 'funding', this)">
+                <svg class="ni"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Фандинг</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('market', 'digest', this)">
+                <svg class="ni"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                <span>Радар & Будильники</span>
+            </button>
+        </div>
+
+        <!-- Спот -->
+        <div id="sub-market-spot" class="subtab-pane">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        <span>Межбиржевой Спот (Профит на $1,000)</span>
+                    </span>
+                    <button class="btn btn-sm btn-outline" onclick="manualRefresh(this)">
+                        <svg class="ni ni-sm"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Обновить</span>
+                    </button>
+                </div>
+                <div id="spot-list">Загрузка котировок...</div>
+            </div>
+        </div>
+
+        <!-- Фандинг -->
+        <div id="sub-market-funding" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Ставки финансирования + Окупаемость</span>
+                    </span>
+                    <button class="btn btn-sm btn-outline" onclick="manualRefresh(this)">
+                        <svg class="ni ni-sm"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                    </button>
+                </div>
+                <div id="funding-list">Загрузка фандинга...</div>
+            </div>
+        </div>
+
+        <!-- Радар спредов, Ценовые Будильники и Утренняя сводка -->
+        <div id="sub-market-digest" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                        <span>Анти-Спам Радар Спредов (Push)</span>
+                    </span>
+                </div>
+                <p style="font-size:12px; color:var(--muted); margin-top:0;">
+                    Умный фильтр: уведомления приходят не чаще 1 раза в 15 минут по одной связке (или если спред вырос еще сильнее) с расчетом профита на $1,000.
+                </p>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <input type="number" id="radar-min-spread" step="0.1" value="0.5" placeholder="Мин. спред %">
+                    <button class="btn btn-sm btn-outline" onclick="saveMinSpread()">
+                        <svg class="ni ni-sm"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Порог %</span>
+                    </button>
+                </div>
+                <button class="btn" id="btn-toggle-radar" onclick="toggleRadar()">Радар спредов: ВЫКЛ</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Ценовые будильники (Price Alerts)</span>
+                    </span>
+                </div>
+                <div class="grid-3" style="margin-bottom:8px;">
+                    <select id="alert-symbol">
+                        <option value="BTCUSDT">BTC/USDT</option>
+                        <option value="ETHUSDT">ETH/USDT</option>
+                        <option value="SOLUSDT">SOL/USDT</option>
+                        <option value="TONUSDT">TON/USDT</option>
+                        <option value="XRPUSDT">XRP/USDT</option>
+                        <option value="SUIUSDT">SUI/USDT</option>
+                    </select>
+                    <select id="alert-cond">
+                        <option value="ABOVE">Выше &ge;</option>
+                        <option value="BELOW">Ниже &le;</option>
+                    </select>
+                    <input type="number" id="alert-price" step="0.01" placeholder="Цена $">
+                </div>
+                <button class="btn btn-outline" style="margin-bottom:10px;" onclick="addPriceAlert()">
+                    <svg class="ni ni-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Установить будильник</span>
+                </button>
+                <div id="alerts-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                        <span>Утренний брифинг рынка</span>
+                    </span>
+                </div>
+                <div id="digest-preview" class="item-row" style="margin-bottom:12px;"></div>
+                <button class="btn btn-outline" id="btn-toggle-digest" onclick="toggleDigest()">Авто-сводка в 09:00: ВКЛ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 2: P2P СКАНЕР, ТРЕУГОЛЬНИКИ И КАЛЬКУЛЯТОР БЕЗУБЫТКА
+         ========================================================= -->
+    <div id="page-p2p" class="section-page">
+        <div class="subtabs">
+            <button class="chip active" onclick="switchSubTab('p2p', 'matrix', this)">
+                <svg class="ni"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>P2P Матрица (Live)</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('p2p', 'triangles', this)">
+                <svg class="ni"><polygon points="12 2 22 20 2 20"/></svg>
+                <span>Треугольники</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('p2p', 'breakeven', this)">
+                <svg class="ni"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>Точка безубытка</span>
+            </button>
+        </div>
+
+        <div id="sub-p2p-matrix" class="subtab-pane">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        <span>Фильтры P2P-связок (Bybit OTC)</span>
+                    </span>
+                </div>
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div>
+                        <label style="font-size:11px; color:var(--muted);">Банк:</label>
+                        <select id="p2p-bank-filter" onchange="loadState(true)">
+                            <option value="ALL">Все банки</option>
+                            <option value="Т-Банк">Т-Банк</option>
+                            <option value="Сбер">Сбербанк</option>
+                            <option value="СБП">СБП</option>
+                            <option value="Альфа">Альфа-Банк</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:var(--muted);">Мин. объем:</label>
+                        <select id="p2p-vol-filter" onchange="loadState(true)">
+                            <option value="10000">От 10 000 ₽</option>
+                            <option value="50000">От 50 000 ₽</option>
+                            <option value="100000">От 100 000 ₽</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="p2p-list"></div>
+            </div>
+        </div>
+
+        <div id="sub-p2p-triangles" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><polygon points="12 2 22 20 2 20"/></svg>
+                        <span>Треугольные связки (P2P ➔ Спот ➔ P2P)</span>
+                    </span>
+                </div>
+                <div id="triangles-list"></div>
+            </div>
+        </div>
+
+        <!-- Быстрый калькулятор точки безубытка и целевого курса продажи -->
+        <div id="sub-p2p-breakeven" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>Калькулятор курса продажи (Мейкер/Тейкер)</span>
+                    </span>
+                </div>
+                <p style="font-size:12px; color:var(--muted); margin-top:0;">
+                    Введите курс вашего закупа и комиссию биржи, чтобы мгновенно узнать минимальный курс продажи для выхода в ноль и целевого профита.
+                </p>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Курс закупа USDT (₽)</label>
+                        <input type="number" id="be-buy" step="0.01" value="96.40" oninput="calcBreakeven()">
+                    </div>
+                    <div class="input-group">
+                        <label>Суммарная комиссия (%)</label>
+                        <input type="number" id="be-fee" step="0.05" value="0.15" oninput="calcBreakeven()">
+                    </div>
+                </div>
+                <div id="be-results" class="item-row"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 3: КАЛЬКУЛЯТОР КРУГОВ, ГРАФИК И P2P CRM 2.0
+         ========================================================= -->
+    <div id="page-crm" class="section-page">
+        <div class="subtabs">
+            <button class="chip active" onclick="switchSubTab('crm', 'cards', this)">
+                <svg class="ni"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span>Карты (Скоринг 115-ФЗ)</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('crm', 'calc', this)">
+                <svg class="ni"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span>Круги, График & CSV</span>
+            </button>
+        </div>
+
+        <!-- Карты CRM 2.0 -->
+        <div id="sub-crm-cards" class="subtab-pane">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <span>Контроль лимитов и Здоровья карт</span>
+                    </span>
+                </div>
+                <div id="crm-cards-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Добавить новую карту в CRM</span>
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label>Название банка</label>
+                    <input type="text" id="card-bank" placeholder="Например: Т-Банк, Сбер, Альфа">
+                </div>
+                <div class="input-group">
+                    <label>Имя дропа / последние 4 цифры</label>
+                    <input type="text" id="card-alias" placeholder="Например: Иван *4512">
+                </div>
+                <div class="input-group">
+                    <label>Безопасный месячный лимит (₽)</label>
+                    <input type="number" id="card-limit" value="1500000">
+                </div>
+                <button class="btn" onclick="addCard()">
+                    <svg class="ni ni-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Сохранить карту</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Калькулятор кругов, График и Экспорт CSV -->
+        <div id="sub-crm-calc" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                        <span>Динамика прибыли и Отчет</span>
+                    </span>
+                    <button class="btn btn-sm btn-outline" onclick="sendCsvReport()">
+                        <svg class="ni ni-sm"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>CSV в TG</span>
+                    </button>
+                </div>
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div class="stat-box">
+                        <div class="stat-label">Завершено кругов</div>
+                        <div class="stat-val" id="stat-rounds-count">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Чистая прибыль</div>
+                        <div class="stat-val" style="color:var(--green);" id="stat-rounds-profit">+0 ₽</div>
+                    </div>
+                </div>
+                <!-- Визуальный неоновый график доходности кругов -->
+                <div id="profit-chart-box" style="background:var(--bg-input); border-radius:14px; padding:11px; margin-bottom:6px; border:1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Кривая профита последних кругов:</div>
+                    <svg id="profit-svg" viewBox="0 0 300 75" width="100%" height="75">
+                        <text x="150" y="42" fill="#9ca3af" font-size="11" text-anchor="middle">Запишите первый круг для построения графика</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+                        <span>Рассчитать и записать круг</span>
+                    </span>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Входной банк (₽)</label>
+                        <input type="number" id="calc-fiat" value="100000">
+                    </div>
+                    <div class="input-group">
+                        <label>Комиссия (%)</label>
+                        <input type="number" id="calc-fee" step="0.05" value="0.1">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Курс закупа USDT (₽)</label>
+                        <input type="number" id="calc-buy" step="0.01" value="96.40">
+                    </div>
+                    <div class="input-group">
+                        <label>Курс продажи USDT (₽)</label>
+                        <input type="number" id="calc-sell" step="0.01" value="97.85">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Списать оборот с карты CRM:</label>
+                    <select id="calc-card-select">
+                        <option value="0">Без привязки к карте</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="saveRound()">
+                    <svg class="ni ni-sm"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Рассчитать и сохранить круг</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 4: СКАМ-БАЗА И ГЕНЕРАТОР ПОЯСНЕНИЙ 115-ФЗ
+         ========================================================= -->
+    <div id="page-security" class="section-page">
+        <div class="subtabs">
+            <button class="chip active" onclick="switchSubTab('sec', 'scam', this)">
+                <svg class="ni"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Скам-чекер</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('sec', 'add', this)">
+                <svg class="ni"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Добавить скам</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('sec', 'fz115', this)">
+                <svg class="ni"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Генератор 115-ФЗ</span>
+            </button>
+        </div>
+
+        <div id="sub-sec-scam" class="subtab-pane">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>Проверка реквизитов и контрагентов</span>
+                    </span>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <input type="text" id="scam-query" placeholder="Карта, телефон или @username...">
+                    <button class="btn btn-sm" onclick="searchScam()">
+                        <svg class="ni ni-sm"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>Найти</span>
+                    </button>
+                </div>
+                <div id="scam-results-list"></div>
+            </div>
+        </div>
+
+        <div id="sub-sec-add" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Внести мошенника в общую базу</span>
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label>Реквизит (карта / кошелек / @username / телефон)</label>
+                    <input type="text" id="new-scam-req" placeholder="Например: 2202200011112222">
+                </div>
+                <div class="input-group">
+                    <label>Тип скама</label>
+                    <input type="text" id="new-scam-type" placeholder="Треугольник / Фейк чек / Карта дропа">
+                </div>
+                <div class="input-group">
+                    <label>Описание инцидента</label>
+                    <textarea id="new-scam-reason" rows="3" placeholder="Опишите схему обмана..."></textarea>
+                </div>
+                <button class="btn" onclick="addScam()">
+                    <svg class="ni ni-sm"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Отправить в базу</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Интерактивный генератор пояснений для банка по 115-ФЗ -->
+        <div id="sub-sec-fz115" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Генератор пояснения в банк (115-ФЗ)</span>
+                    </span>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Ваше ФИО</label>
+                        <input type="text" id="fz-fio" placeholder="Иванов Иван Иванович">
+                    </div>
+                    <div class="input-group">
+                        <label>Название банка</label>
+                        <input type="text" id="fz-bank" placeholder="АО «ТБанк»">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Номер карты / счета</label>
+                        <input type="text" id="fz-acc" placeholder="*4512">
+                    </div>
+                    <div class="input-group">
+                        <label>Оборот за период (₽)</label>
+                        <input type="text" id="fz-sum" placeholder="850 000">
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="margin-bottom:10px;" onclick="generateFz115Doc()">
+                    <svg class="ni ni-sm"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Сформировать текст пояснения</span>
+                </button>
+                <textarea id="fz-result-text" rows="6" readonly placeholder="Здесь появится готовое юридическое пояснение..." onclick="copyText(this.value)"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 5: ПРОФИЛЬ, РЕФЕРАЛЫ (30%), ПОДПИСКА И ПРОМОКОДЫ
+         ========================================================= -->
+    <div id="page-profile" class="section-page">
+        <div class="subtabs">
+            <button class="chip active" onclick="switchSubTab('prof', 'sub', this)">
+                <svg class="ni"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
+                <span>Тариф и Оплата</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('prof', 'ref', this)">
+                <svg class="ni"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Рефералы (30%)</span>
+            </button>
+            <button class="chip" onclick="switchSubTab('prof', 'promo', this)">
+                <svg class="ni"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                <span>Промокод</span>
+            </button>
+        </div>
+
+        <!-- Подписка -->
+        <div id="sub-prof-sub" class="subtab-pane">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
+                        <span>Управление подпиской</span>
+                    </span>
+                </div>
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div class="stat-box">
+                        <div class="stat-label">Текущий тариф</div>
+                        <div class="stat-val" id="prof-tier">FREE</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Действует до</div>
+                        <div class="stat-val" style="font-size:13px;" id="prof-expires">Бессрочно</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="margin-bottom:10px;" onclick="activateTrial()">
+                    <svg class="ni ni-sm"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+                    <span>Активировать бесплатный 24ч PRO-Триал</span>
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <span>Оплата тарифа в криптовалюте</span>
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label>Выберите тариф:</label>
+                    <select id="pay-tier-select">
+                        <option value="PRO">PRO ($39 / 30 дней)</option>
+                        <option value="MERCHANT">MERCHANT ($89 / 30 дней)</option>
+                    </select>
+                </div>
+                <div id="wallets-box" style="margin-bottom:12px;"></div>
+                <div class="input-group">
+                    <label>Отправьте TXID (хеш транзакции) после перевода:</label>
+                    <input type="text" id="pay-tx-hash" placeholder="Вставьте хеш транзакции или ссылку...">
+                </div>
+                <button class="btn" onclick="submitPayment()">
+                    <svg class="ni ni-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>Отправить TXID на проверку</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Рефералы 30% -->
+        <div id="sub-prof-ref" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Реферальная программа (30%)</span>
+                    </span>
+                </div>
+                <p style="font-size:12px; color:var(--muted); margin-top:0;">
+                    Вы получаете <b>30%</b> от любой покупки тарифа приглашенным пользователем сразу на баланс!
+                </p>
+                <div class="grid-2" style="margin-bottom:12px;">
+                    <div class="stat-box">
+                        <div class="stat-label">Доступно к выводу</div>
+                        <div class="stat-val" style="color:var(--green);" id="ref-bal">$0.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Всего заработано</div>
+                        <div class="stat-val" id="ref-total">$0.00</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Ваша персональная ссылка (нажмите для копирования):</label>
+                    <input type="text" id="ref-link-input" readonly onclick="copyText(this.value)">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+                        <span>Вывод реферальной прибыли</span>
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label>Сумма вывода ($ USD)</label>
+                    <input type="number" id="withdraw-amount" placeholder="Например: 25">
+                </div>
+                <div class="input-group">
+                    <label>Ваш USDT (TRC-20) кошелек</label>
+                    <input type="text" id="withdraw-wallet" placeholder="T...">
+                </div>
+                <button class="btn" onclick="requestWithdraw()">
+                    <svg class="ni ni-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>Создать заявку на вывод</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Промокоды -->
+        <div id="sub-prof-promo" class="subtab-pane" style="display:none;">
+            <div class="card">
+                <div class="card-title">
+                    <span class="title-flex">
+                        <svg class="ni"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                        <span>Активация промокода</span>
+                    </span>
+                </div>
+                <div class="input-group">
+                    <label>Введите промокод (например, WELCOMEPRO)</label>
+                    <input type="text" id="promo-code-input" placeholder="WELCOMEPRO">
+                </div>
+                <button class="btn" onclick="activatePromo()">
+                    <svg class="ni ni-sm"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Применить промокод</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ВКЛАДКА 6: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ АДМИНОВ)
+         ========================================================= -->
+    <div id="page-admin" class="section-page">
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    <span>База данных и Система</span>
+                </span>
+                <button class="btn btn-sm" onclick="adminBackupDb()">
+                    <svg class="ni ni-sm"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Бэкап (.db) в TG</span>
+                </button>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">
+                Автоматический бэкап также отправляется вам в личку каждую ночь в 03:00 МСК.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Ожидающие крипто-платежи</span>
+                </span>
+            </div>
+            <div id="admin-payments-list">Нет ожидающих платежей.</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+                    <span>Заявки на вывод рефералки</span>
+                </span>
+            </div>
+            <div id="admin-withdrawals-list">Нет ожидающих заявок.</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>
+                    <span>Создать новый промокод</span>
+                </span>
+            </div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Код (например, VIP2026)</label>
+                    <input type="text" id="adm-promo-code" placeholder="VIP2026">
+                </div>
+                <div class="input-group">
+                    <label>Тариф</label>
+                    <select id="adm-promo-tier">
+                        <option value="PRO">PRO</option>
+                        <option value="MERCHANT">MERCHANT</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Дней подписки</label>
+                    <input type="number" id="adm-promo-days" value="7">
+                </div>
+                <div class="input-group">
+                    <label>Макс. активаций</label>
+                    <input type="number" id="adm-promo-uses" value="50">
+                </div>
+            </div>
+            <button class="btn btn-outline" onclick="adminCreatePromo()">
+                <svg class="ni ni-sm"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Создать промокод</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>Рассылка всем пользователям</span>
+                </span>
+            </div>
+            <div class="input-group">
+                <textarea id="admin-bc-text" rows="3" placeholder="Введите текст сообщения для всех пользователей..."></textarea>
+            </div>
+            <button class="btn" onclick="adminBroadcast()">
+                <svg class="ni ni-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>Отправить рассылку</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span class="title-flex">
+                    <svg class="ni"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Управление пользователями</span>
+                </span>
+            </div>
+            <div id="admin-users-list"></div>
+        </div>
+    </div>
+
+    <!-- Нижняя панель навигации с белыми неоновыми SVG-иконками -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="openPage('market', this)">
+            <svg class="ni"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <span>Рынок</span>
+        </button>
+        <button class="nav-btn" onclick="openPage('p2p', this)">
+            <svg class="ni"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>P2P</span>
+        </button>
+        <button class="nav-btn" onclick="openPage('crm', this)">
+            <svg class="ni"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>CRM & Круги</span>
+        </button>
+        <button class="nav-btn" onclick="openPage('security', this)">
+            <svg class="ni"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>115-ФЗ</span>
+        </button>
+        <button class="nav-btn" onclick="openPage('profile', this)">
+            <svg class="ni"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
+            <span>Кабинет</span>
+        </button>
+        <button class="nav-btn" id="nav-admin-btn" style="display:none;" onclick="openPage('admin', this)">
+            <svg class="ni"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Админ</span>
+        </button>
+    </div>
+
+    <script>
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.expand();
+            tg.ready();
+        }
+
+        const rawInitData = (tg && tg.initData) ? tg.initData : "";
+        const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+        const currentUserId = tgUser ? tgUser.id : 0;
+        const currentUsername = tgUser ? (tgUser.username || tgUser.first_name || "") : "";
+        let isAdminGlobal = false;
+        let toastTimer = null;
+
+        // Библиотека минималистичных белых неоновых SVG-иконок для JS-шаблонов
+        const SVG_PATHS = {
+            coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2.5 5 5a2.5 2.5 0 0 1-5 0"/><line x1="12" y1="5.5" x2="12" y2="6.5"/><line x1="12" y1="17.5" x2="12" y2="18.5"/>',
+            zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+            radar: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+            clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            bank: '<polygon points="12 2 2 7 22 7"/><line x1="6" y1="7" x2="6" y2="17"/><line x1="10" y1="7" x2="10" y2="17"/><line x1="14" y1="7" x2="14" y2="17"/><line x1="18" y1="7" x2="18" y2="17"/><line x1="2" y1="20" x2="22" y2="20"/>',
+            triangle: '<polygon points="12 2 22 20 2 20"/>',
+            target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+            card: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+            check: '<polyline points="20 6 9 17 4 12"/>',
+            x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+            plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+            trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+            cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+            snow: '<line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>',
+            alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+            shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+            link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+            bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+            bellOff: '<path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/>',
+            copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+            external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+            inArrow: '<polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+            outArrow: '<polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+            refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+            trending: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>'
+        };
+
+        function ni(name, cls = 'ni-sm') {
+            return `<svg class="ni ${cls}" viewBox="0 0 24 24">${SVG_PATHS[name] || SVG_PATHS.zap}</svg>`;
+        }
+
+        function haptic(style = 'light') {
+            try {
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred(style);
+                }
+            } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function stripLeadingEmoji(str) {
+            return String(str ?? '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\s]+/u, '').trim();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            const cleanMsg = stripLeadingEmoji(msg);
+            t.innerHTML = `${ni('zap', 'ni-sm')} <span>${escapeHtml(cleanMsg || msg)}</span>`;
+            t.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.remove('show');
+            }, 3100);
+        }
+
+        function copyText(txt) {
+            if (!txt) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => {
+                    haptic('medium');
+                    showToast('Скопировано в буфер обмена!');
+                }).catch(() => fallbackCopy(txt));
+            } else {
+                fallbackCopy(txt);
+            }
+        }
+
+        function fallbackCopy(txt) {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                haptic('medium');
+                showToast('Скопировано в буфер обмена!');
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function manualRefresh(btnEl) {
+            haptic('light');
+            const svgEl = btnEl ? btnEl.querySelector('svg') : null;
+            if (svgEl) {
+                svgEl.classList.remove('spin-anim');
+                void svgEl.offsetWidth;
+                svgEl.classList.add('spin-anim');
+            }
+            loadState(true);
+        }
+
+        function openPage(pageId, btnEl) {
+            haptic('light');
+            document.querySelectorAll('.section-page').forEach(p => p.classList.remove('active'));
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                void targetPage.offsetWidth;
+                targetPage.classList.add('active');
+            }
+            document.querySelectorAll('.bottom-nav .nav-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchSubTab(group, sub, btnEl) {
+            haptic('light');
+            const parent = btnEl.parentElement;
+            parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            document.querySelectorAll(`[id^="sub-${group}-"]`).forEach(el => {
+                el.style.display = 'none';
+            });
+            const target = document.getElementById(`sub-${group}-${sub}`);
+            if (target) {
+                target.style.display = 'block';
+                target.classList.remove('subtab-pane');
+                void target.offsetWidth;
+                target.classList.add('subtab-pane');
+            }
+        }
+
+        async function apiPost(payload) {
+            payload.user_id = currentUserId;
+            payload.username = currentUsername;
+            payload.init_data = rawInitData;
+            const res = await fetch('/api/action', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Telegram-Init-Data': rawInitData
+                },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        function calcBreakeven() {
+            const buy = parseFloat(document.getElementById('be-buy').value) || 96.40;
+            const feePct = parseFloat(document.getElementById('be-fee').value) || 0;
+            const factor = 1 - (feePct / 100.0);
+            const beSell = factor > 0 ? (buy / factor) : buy;
+            const p1 = beSell * 1.01;
+            const p15 = beSell * 1.015;
+            const p2 = beSell * 1.02;
+
+            document.getElementById('be-results').innerHTML = `
+                <div style="margin-bottom:7px;">${ni('target')} <b>Точка безубытка (0%):</b> <code onclick="copyText('${beSell.toFixed(2)}')">${beSell.toFixed(2)} ₽</code></div>
+                <div style="margin-bottom:7px;">${ni('check')} <b>Для +1.0% чистыми:</b> <code onclick="copyText('${p1.toFixed(2)}')">${p1.toFixed(2)} ₽</code> (+1 000 ₽ со 100к)</div>
+                <div style="margin-bottom:7px;">${ni('zap')} <b>Для +1.5% чистыми:</b> <code onclick="copyText('${p15.toFixed(2)}')">${p15.toFixed(2)} ₽</code> (+1 500 ₽ со 100к)</div>
+                <div>${ni('trending')} <b>Для +2.0% чистыми:</b> <code onclick="copyText('${p2.toFixed(2)}')">${p2.toFixed(2)} ₽</code> (+2 000 ₽ со 100к)</div>
+            `;
+        }
+
+        function generateFz115Doc() {
+            const fio = document.getElementById('fz-fio').value.trim() || 'ФИО Клиента';
+            const bank = document.getElementById('fz-bank').value.trim() || 'Банк';
+            const acc = document.getElementById('fz-acc').value.trim() || 'Счет/Карта';
+            const sum = document.getElementById('fz-sum').value.trim() || 'указанную сумму';
+
+            const doc = `В службу финансового мониторинга ${bank}\nОт клиента: ${fio} (карта/счет ${acc})\n\nПОЯСНЕНИЕ ОБ ЭКОНОМИЧЕСКОМ СМЫСЛЕ ОПЕРАЦИЙ (115-ФЗ)\n\nЯ, ${fio}, настоящим поясняю, что операции по моему счету ${acc} на общую сумму около ${sum} руб. совершались исключительно в личных целях в рамках управления собственными сбережениями и обмена принадлежащих мне цифровых финансовых активов (криптовалюты) на верифицированных P2P-площадках.\n\nПредпринимательскую деятельность без регистрации не веду, услуги третьим лицам по приему или транзиту платежей не оказываю, средства получены из легальных источников личного дохода. Готов предоставить выписки по ордерам с биржи и справку о доходах.`;
+            const area = document.getElementById('fz-result-text');
+            area.value = doc;
+            copyText(doc);
+        }
+
+        function renderProfitChart(recentRounds) {
+            const svg = document.getElementById('profit-svg');
+            if (!recentRounds || recentRounds.length < 2) {
+                svg.innerHTML = `<text x="150" y="42" fill="#9ca3af" font-size="11" text-anchor="middle">Сохраните минимум 2 круга для построения графика</text>`;
+                return;
+            }
+            const ordered = [...recentRounds].reverse();
+            let cumulative = 0;
+            const pts = ordered.map(r => {
+                cumulative += Number(r.net_profit || 0);
+                return cumulative;
+            });
+            const minV = Math.min(0, ...pts);
+            const maxV = Math.max(100, ...pts);
+            const range = (maxV - minV) || 1;
+
+            const coords = pts.map((v, idx) => {
+                const x = 12 + (idx / (pts.length - 1)) * 276;
+                const y = 65 - ((v - minV) / range) * 52;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+
+            const polyPoints = coords.join(' ');
+            const areaPoints = `12,70 ${polyPoints} 288,70`;
+
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="gradP" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.5"/>
+                        <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="${areaPoints}" fill="url(#gradP)" />
+                <polyline class="chart-line-anim" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" points="${polyPoints}" style="filter: drop-shadow(0 0 6px rgba(139,92,246,0.9));" />
+            `;
+        }
+
+        async function loadState(animateRows = false) {
+            try {
+                const bank = document.getElementById('p2p-bank-filter') ? document.getElementById('p2p-bank-filter').value : 'ALL';
+                const minVol = document.getElementById('p2p-vol-filter') ? document.getElementById('p2p-vol-filter').value : '10000';
+                const url = `/api/state?bank=${encodeURIComponent(bank)}&min_vol=${minVol}`;
+                const res = await fetch(url, {
+                    headers: { 'X-Telegram-Init-Data': rawInitData }
+                });
+                const data = await res.json();
+                if (!data || data.ok === false) return;
+
+                isAdminGlobal = Boolean(data.is_admin);
+                document.getElementById('user-greeting').textContent = `@${data.user.username} • ID: ${data.user.user_id}`;
+                document.getElementById('user-tier-badge').textContent = data.user.tier;
+                document.getElementById('prof-tier').textContent = data.user.tier;
+                document.getElementById('prof-expires').textContent = data.user.sub_expires_at || 'Бессрочно';
+                document.getElementById('nav-admin-btn').style.display = data.is_admin ? 'flex' : 'none';
+
+                // 1. Спот с неоновыми SVG-иконками
+                const spotEl = document.getElementById('spot-list');
+                spotEl.innerHTML = data.spreads.map((s, idx) => {
+                    const p1k = Number(s.net_profit_1k || 0);
+                    const pColor = p1k >= 0 ? 'var(--green)' : 'var(--muted)';
+                    const delayStyle = animateRows ? `animation-delay: ${idx * 0.045}s;` : 'animation: none;';
+                    const cleanNetStatus = stripLeadingEmoji(s.net_status || 'Открыты');
+                    return `
+                        <div class="item-row" style="${delayStyle}">
+                            <div class="row-top">
+                                <b class="title-flex">${ni('coin')} <span>${escapeHtml(s.symbol)}</span></b>
+                                <span class="spread-pill">${ni('trending')} +${Number(s.spread).toFixed(2)}% (С $1k: <span style="color:${pColor};">${p1k >= 0 ? '+' : ''}$${p1k.toFixed(2)}</span>)</span>
+                            </div>
+                            <div style="font-size:12px;">
+                                ${ni('inArrow')} Купить: <code>${escapeHtml(s.buy_ex)}</code> ($${escapeHtml(s.buy_price)}) ➔ ${ni('outArrow')} Продать: <code>${escapeHtml(s.sell_ex)}</code> ($${escapeHtml(s.sell_price)})
+                            </div>
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                ${ni('link')} Сеть: ${escapeHtml(s.network)} (${escapeHtml(cleanNetStatus)}) • Комиссия: ${escapeHtml(s.fee)} • Стакан: ~$${Number(s.depth_usd || 3500).toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 2. Фандинг + Точка безубыточности
+                const fundEl = document.getElementById('funding-list');
+                fundEl.innerHTML = data.funding.map((f, idx) => {
+                    const delayStyle = animateRows ? `animation-delay: ${idx * 0.05}s;` : 'animation: none;';
+                    return `
+                        <div class="item-row" style="${delayStyle}">
+                            <div class="row-top">
+                                <b class="title-flex">${ni('zap')} <span>${escapeHtml(f.symbol)} ($${escapeHtml(f.price)})</span></b>
+                                <span class="spread-pill">${f.rate > 0 ? '+' : ''}${Number(f.rate).toFixed(4)}% (~${Number(f.apr).toFixed(1)}% APR)</span>
+                            </div>
+                            <div style="font-size:12px; color:var(--muted);">
+                                ${ni('shield')} ${escapeHtml(f.strategy)} • ${ni('clock')} Окупаемость комиссий: <b>~${f.breakeven_hours || 16} ч.</b>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 3. Радар, Будильники и Утренняя сводка
+                const topS = data.spreads[0] || { symbol: 'BTC/USDT', spread: 1.2, buy_ex: 'Binance', sell_ex: 'Bybit' };
+                const topP2P = data.p2p[0] || { buy_price: 96.40, sell_price: 97.85 };
+                document.getElementById('digest-preview').innerHTML = `
+                    <div style="margin-bottom:4px;">${ni('zap')} <b>Лучший спред сейчас:</b> ${escapeHtml(topS.symbol)} (+${Number(topS.spread).toFixed(2)}% ${escapeHtml(topS.buy_ex)} ➔ ${escapeHtml(topS.sell_ex)})</div>
+                    <div>${ni('refresh')} <b>Ориентир P2P:</b> Закуп ${Number(topP2P.buy_price).toFixed(2)} ₽ ➔ Продажа ${Number(topP2P.sell_price).toFixed(2)} ₽</div>
+                `;
+                document.getElementById('btn-toggle-digest').innerHTML = data.user.morning_digest
+                    ? `${ni('bell')} <span>Авто-сводка в 09:00: ВКЛ</span>`
+                    : `${ni('bellOff')} <span>Авто-сводка в 09:00: ВЫКЛ</span>`;
+                document.getElementById('btn-toggle-radar').innerHTML = data.user.radar_enabled
+                    ? `${ni('radar')} <span>Радар спредов: ВКЛ</span>`
+                    : `${ni('bellOff')} <span>Радар спредов: ВЫКЛ</span>`;
+
+                const minSpEl = document.getElementById('radar-min-spread');
+                if (minSpEl && document.activeElement !== minSpEl) {
+                    minSpEl.value = data.user.min_spread || 0.5;
+                }
+
+                const alList = document.getElementById('alerts-list');
+                const alerts = data.price_alerts || [];
+                alList.innerHTML = alerts.length ? alerts.map(a => `
+                    <div class="item-row" style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px;">
+                        <span>${ni('clock')} <b>${escapeHtml(a.symbol)}</b> ${a.condition === 'ABOVE' ? '&ge;' : '&le;'} <b>$${Number(a.target_price)}</b></span>
+                        <button class="btn btn-sm btn-danger" onclick="delPriceAlert(${a.alert_id})">${ni('trash')}</button>
+                    </div>
+                `).join('') : '<div style="font-size:12px; color:var(--muted);">Активных ценовых будильников пока нет.</div>';
+
+                // 4. P2P Матрица с прямыми ссылками
+                const p2pEl = document.getElementById('p2p-list');
+                p2pEl.innerHTML = data.p2p.length ? data.p2p.map((b, idx) => {
+                    const delayStyle = animateRows ? `animation-delay: ${idx * 0.05}s;` : 'animation: none;';
+                    return `
+                        <div class="item-row" style="${delayStyle}">
+                            <div class="row-top">
+                                <b class="title-flex">${ni('bank')} <span>${escapeHtml(b.bank)}</span></b>
+                                <span class="spread-pill">${ni('trending')} +${Number(b.spread).toFixed(2)}%</span>
+                            </div>
+                            <div style="font-size:12px;">
+                                ${ni('inArrow')} Закуп: <code>${escapeHtml(b.buy_platform)}</code> по <b>${Number(b.buy_price).toFixed(2)} ₽</b><br>
+                                ${ni('outArrow')} Продажа: <code>${escapeHtml(b.sell_platform)}</code> по <b>${Number(b.sell_price).toFixed(2)} ₽</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); margin-top:6px;">
+                                <span>${escapeHtml(b.limits)} • ${escapeHtml(b.merchant_rate)}</span>
+                                <a href="${escapeHtml(b.url || 'https://www.bybit.com/fiat/trade/otc')}" target="_blank" class="btn btn-sm btn-outline" style="padding:4px 9px;">
+                                    <span>Стакан</span> ${ni('external')}
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('') : '<div style="color:var(--muted);">Связок под этот фильтр не найдено.</div>';
+
+                // 5. Треугольники
+                document.getElementById('triangles-list').innerHTML = data.triangles.map(t => `
+                    <div class="item-row">
+                        <div class="row-top">
+                            <b class="title-flex">${ni('triangle')} <span>${escapeHtml(t.name)}</span></b>
+                            <span class="spread-pill">+${Number(t.spread).toFixed(2)}%</span>
+                        </div>
+                        <div style="font-size:12px;">
+                            ${ni('coin')} Банк: <code>${Number(t.fiat_in).toLocaleString()} ₽</code> • Профит с круга: <b style="color:var(--green);">+${Number(t.net_profit).toLocaleString()} ₽</b>
+                        </div>
+                    </div>
+                `).join('');
+
+                // 6. Карты CRM 2.0 со скорингом 115-ФЗ и Отлежкой
+                const cardsEl = document.getElementById('crm-cards-list');
+                const cardSelect = document.getElementById('calc-card-select');
+                const prevSelectedCard = cardSelect.value;
+                cardSelect.innerHTML = '<option value="0">Без привязки к карте</option>';
+
+                if (!data.cards.length) {
+                    cardsEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">У вас пока нет активных карт в CRM. Добавьте карту ниже.</div>';
+                } else {
+                    cardsEl.innerHTML = data.cards.map(c => {
+                        const pct = c.monthly_limit > 0 ? Math.min(100, (c.current_turnover / c.monthly_limit) * 100) : 0;
+                        const barColor = pct < 70 ? 'var(--green)' : (pct < 90 ? 'var(--yellow)' : 'var(--red)');
+                        const bName = escapeHtml(c.bank_name);
+                        const cAlias = escapeHtml(c.card_alias);
+                        const txCnt = Number(c.tx_count || 0);
+                        const warmCnt = Number(c.warmup_tx || 0);
+                        const cStatus = c.card_status || 'ACTIVE';
+
+                        let healthBadge = `<span class="spread-pill">${ni('check')} Здорова</span>`;
+                        if (cStatus === 'REST') {
+                            healthBadge = `<span class="badge-rest">${ni('snow')} В отлежке</span>`;
+                        } else if (pct >= 90) {
+                            healthBadge = `<span class="badge-danger">${ni('alert')} Риск лимита</span>`;
+                        } else if (txCnt >= 5 && warmCnt * 3 < txCnt) {
+                            healthBadge = `<span class="badge-warn">${ni('alert')} Нужен прогрев</span>`;
+                        }
+
+                        cardSelect.innerHTML += `<option value="${c.card_id}">${bName} (${cAlias})</option>`;
+                        return `
+                            <div class="item-row">
+                                <div class="row-top">
+                                    <b class="title-flex">${ni('card')} <span>${bName} (${cAlias})</span></b>
+                                    ${healthBadge}
+                                </div>
+                                <div class="progress-wrap">
+                                    <div class="progress-bar" style="width:${pct}%; background:${barColor};"></div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:8px;">
+                                    <span>Оборот: ${Number(c.current_turnover).toLocaleString()} / ${Number(c.monthly_limit).toLocaleString()} ₽ (${pct.toFixed(1)}%)</span>
+                                    <span>${ni('refresh')} P2P: ${txCnt} | ${ni('cart')} Прогрев: ${warmCnt}</span>
+                                </div>
+                                <div style="display:flex; gap:5px;">
+                                    <input type="number" id="turn-in-${c.card_id}" placeholder="Сумма ₽" style="padding:6px 8px; font-size:12px;">
+                                    <button class="btn btn-sm" title="Добавить оборот" onclick="addTurnover(${c.card_id})">${ni('plus')}</button>
+                                    <button class="btn btn-sm btn-outline" title="Добавить чек прогрева" onclick="warmupCard(${c.card_id})">${ni('cart')}</button>
+                                    <button class="btn btn-sm btn-outline" title="В отлежку / В работу" onclick="toggleCardStatus(${c.card_id})">${cStatus === 'REST' ? ni('check') : ni('snow')}</button>
+                                    <button class="btn btn-sm btn-danger" title="В архив" onclick="deleteCard(${c.card_id})">${ni('trash')}</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    cardSelect.value = prevSelectedCard;
+                }
+
+                // 7. Статистика кругов и График
+                document.getElementById('stat-rounds-count').textContent = data.rounds_stats.count;
+                document.getElementById('stat-rounds-profit').textContent = `+${Number(data.rounds_stats.total_profit).toLocaleString()} ₽`;
+                renderProfitChart(data.recent_rounds || []);
+
+                // 8. Скам-база
+                if (!document.getElementById('scam-query').value.trim()) {
+                    renderScams(data.scams);
+                }
+
+                // 9. Рефералы и Кошельки (с копированием в 1 тап)
+                document.getElementById('ref-bal').textContent = `$${Number(data.user.ref_balance).toFixed(2)}`;
+                document.getElementById('ref-total').textContent = `$${Number(data.user.ref_total_earned).toFixed(2)}`;
+                document.getElementById('ref-link-input').value = data.ref_link;
+
+                const wBox = document.getElementById('wallets-box');
+                wBox.innerHTML = Object.entries(data.wallets).map(([net, addr]) => `
+                    <div class="item-row" style="padding:9px 11px; margin-bottom:6px; cursor:pointer;" onclick="copyText('${escapeHtml(addr)}')">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); margin-bottom:3px;">
+                            <span>${escapeHtml(net)}</span>
+                            <span>${ni('copy')} Копировать</span>
+                        </div>
+                        <code style="font-size:11px;">${escapeHtml(addr)}</code>
+                    </div>
+                `).join('');
+
+                // 10. Админ-панель
+                if (data.is_admin && data.admin_data) {
+                    const pList = document.getElementById('admin-payments-list');
+                    const pend = data.admin_data.pending_payments || [];
+                    pList.innerHTML = pend.length ? pend.map(p => `
+                        <div class="item-row">
+                            <div class="row-top">
+                                <b>Платеж #${p.payment_id} (${escapeHtml(p.tier)} - $${p.amount_usd})</b>
+                                <span style="font-size:11px; color:var(--muted);">User: ${p.user_id}</span>
+                            </div>
+                            <div style="font-size:11px; margin-bottom:8px;">TXID: <code>${escapeHtml(p.tx_hash || 'Не указан')}</code></div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-sm" onclick="adminPay(${p.payment_id}, true)">${ni('check')} <span>Подтвердить (+30%)</span></button>
+                                <button class="btn btn-sm btn-danger" onclick="adminPay(${p.payment_id}, false)">${ni('x')} <span>Отклонить</span></button>
+                            </div>
+                        </div>
+                    `).join('') : '<div style="color:var(--muted); font-size:12px;">Нет ожидающих платежей.</div>';
+
+                    const wList = document.getElementById('admin-withdrawals-list');
+                    const pendW = data.admin_data.pending_withdrawals || [];
+                    wList.innerHTML = pendW.length ? pendW.map(w => `
+                        <div class="item-row">
+                            <div class="row-top">
+                                <b>Вывод #${w.withdraw_id} ($${Number(w.amount_usd).toFixed(2)})</b>
+                                <span style="font-size:11px; color:var(--muted);">User: ${w.user_id}</span>
+                            </div>
+                            <div style="font-size:11px; margin-bottom:8px;">Кошелек: <code onclick="copyText('${escapeHtml(w.wallet_address)}')">${escapeHtml(w.wallet_address)}</code></div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-sm" onclick="adminWithdraw(${w.withdraw_id}, true)">${ni('check')} <span>Выплачено</span></button>
+                                <button class="btn btn-sm btn-danger" onclick="adminWithdraw(${w.withdraw_id}, false)">${ni('x')} <span>Вернуть</span></button>
+                            </div>
+                        </div>
+                    `).join('') : '<div style="color:var(--muted); font-size:12px;">Нет ожидающих заявок на вывод.</div>';
+
+                    const uList = document.getElementById('admin-users-list');
+                    uList.innerHTML = data.admin_data.users.map(u => `
+                        <div class="item-row">
+                            <div class="row-top">
+                                <b>@${escapeHtml(u.username)} (ID: ${u.user_id})</b>
+                                <span class="spread-pill">${escapeHtml(u.tier)}</span>
+                            </div>
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+                                Варны: <b>${u.warns}/3</b> • Статус: ${u.is_banned ? 'ЗАБАНЕН' : 'Активен'} • Реф: $${Number(u.ref_balance).toFixed(2)}
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+                                <button class="btn btn-sm btn-outline" onclick="adminUserMod(${u.user_id}, 'PRO')">PRO</button>
+                                <button class="btn btn-sm btn-outline" onclick="adminUserMod(${u.user_id}, 'MERCHANT')">MERCHANT</button>
+                                <button class="btn btn-sm btn-outline" onclick="adminUserMod(${u.user_id}, 'FREE')">FREE</button>
+                                <button class="btn btn-sm btn-danger" onclick="adminUserMod(${u.user_id}, 'warn')">${ni('alert')} <span>Варн</span></button>
+                                <button class="btn btn-sm btn-outline" onclick="adminUserMod(${u.user_id}, 'unwarn')">${ni('refresh')} <span>Сброс</span></button>
+                                <button class="btn btn-sm btn-danger" onclick="adminUserMod(${u.user_id}, 'toggle_ban')">${u.is_banned ? ni('check') + ' Разбан' : ni('x') + ' Бан'}</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderScams(list) {
+            const el = document.getElementById('scam-results-list');
+            if (!list || !list.length) {
+                el.innerHTML = `<div style="color:var(--green); font-size:13px;">${ni('check')} Совпадений в скам-базе не найдено. Реквизит чист!</div>`;
+                return;
+            }
+            el.innerHTML = list.map(r => {
+                const verBadge = r.is_verified
+                    ? `<span class="badge-danger">${ni('shield')} Подтвержден</span>`
+                    : `<span class="badge-warn">${ni('clock')} На проверке</span>`;
+                const admControls = isAdminGlobal ? `
+                    <div style="display:flex; gap:6px; margin-top:6px;">
+                        ${!r.is_verified ? `<button class="btn btn-sm btn-outline" onclick="adminScamMod(${r.scam_id}, 'verify')">${ni('check')} Подтвердить</button>` : ''}
+                        <button class="btn btn-sm btn-danger" onclick="adminScamMod(${r.scam_id}, 'delete')">${ni('trash')} Удалить</button>
+                    </div>
+                ` : '';
+                return `
+                    <div class="item-row">
+                        <div class="row-top">
+                            <b class="title-flex" style="color:#ffffff;">${ni('alert')} <span>${escapeHtml(r.requisite)}</span></b>
+                            ${verBadge}
+                        </div>
+                        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">Тип: ${escapeHtml(r.scam_type)}</div>
+                        <div style="font-size:12px;">${escapeHtml(r.reason)}</div>
+                        ${admControls}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function addCard() {
+            haptic('medium');
+            const bank_name = document.getElementById('card-bank').value;
+            const card_alias = document.getElementById('card-alias').value;
+            const monthly_limit = document.getElementById('card-limit').value;
+            const res = await apiPost({ action: 'add_card', bank_name, card_alias, monthly_limit });
+            showToast(res.message);
+            if (res.ok) {
+                document.getElementById('card-bank').value = '';
+                document.getElementById('card-alias').value = '';
+                loadState();
+            }
+        }
+
+        async function addTurnover(card_id) {
+            haptic('light');
+            const inp = document.getElementById('turn-in-' + card_id);
+            const amount = inp ? inp.value : 0;
+            const res = await apiPost({ action: 'add_turnover', card_id, amount });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function warmupCard(card_id) {
+            haptic('light');
+            const res = await apiPost({ action: 'warmup_card', card_id });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function toggleCardStatus(card_id) {
+            haptic('medium');
+            const res = await apiPost({ action: 'toggle_card_status', card_id });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function deleteCard(card_id) {
+            const res = await apiPost({ action: 'delete_card', card_id });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function saveRound() {
+            haptic('medium');
+            const fiat_amount = document.getElementById('calc-fiat').value;
+            const buy_price = document.getElementById('calc-buy').value;
+            const sell_price = document.getElementById('calc-sell').value;
+            const fee_percent = document.getElementById('calc-fee').value;
+            const card_id = document.getElementById('calc-card-select').value;
+            const res = await apiPost({ action: 'save_round', fiat_amount, buy_price, sell_price, fee_percent, card_id });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function sendCsvReport() {
+            haptic('medium');
+            const res = await apiPost({ action: 'send_csv_report' });
+            showToast(res.message);
+        }
+
+        async function addPriceAlert() {
+            haptic('medium');
+            const symbol = document.getElementById('alert-symbol').value;
+            const condition = document.getElementById('alert-cond').value;
+            const target_price = document.getElementById('alert-price').value;
+            const res = await apiPost({ action: 'add_price_alert', symbol, condition, target_price });
+            showToast(res.message);
+            if (res.ok) {
+                document.getElementById('alert-price').value = '';
+                loadState();
+            }
+        }
+
+        async function delPriceAlert(alert_id) {
+            const res = await apiPost({ action: 'del_price_alert', alert_id });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function searchScam() {
+            const query = document.getElementById('scam-query').value;
+            const res = await apiPost({ action: 'search_scam', query });
+            if (res.ok) renderScams(res.results);
+        }
+
+        async function addScam() {
+            haptic('medium');
+            const requisite = document.getElementById('new-scam-req').value;
+            const scam_type = document.getElementById('new-scam-type').value;
+            const reason = document.getElementById('new-scam-reason').value;
+            const res = await apiPost({ action: 'add_scam', requisite, scam_type, reason });
+            showToast(res.message);
+            if (res.ok) {
+                document.getElementById('new-scam-req').value = '';
+                document.getElementById('new-scam-type').value = '';
+                document.getElementById('new-scam-reason').value = '';
+                loadState();
+            }
+        }
+
+        async function adminScamMod(scam_id, sub_action) {
+            const res = await apiPost({ action: 'admin_scam_mod', scam_id, sub_action });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function adminBackupDb() {
+            haptic('medium');
+            const res = await apiPost({ action: 'admin_backup_db' });
+            showToast(res.message);
+        }
+
+        async function requestWithdraw() {
+            const amount = document.getElementById('withdraw-amount').value;
+            const wallet = document.getElementById('withdraw-wallet').value;
+            const res = await apiPost({ action: 'withdraw_ref', amount, wallet });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function activateTrial() {
+            const res = await apiPost({ action: 'activate_trial' });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function activatePromo() {
+            const code = document.getElementById('promo-code-input').value;
+            const res = await apiPost({ action: 'activate_promo', code });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function toggleDigest() {
+            const res = await apiPost({ action: 'toggle_digest' });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function toggleRadar() {
+            const res = await apiPost({ action: 'toggle_radar' });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function saveMinSpread() {
+            const min_spread = document.getElementById('radar-min-spread').value;
+            const res = await apiPost({ action: 'set_min_spread', min_spread });
+            showToast(res.message);
+            if (res.ok) loadState();
+        }
+
+        async function submitPayment() {
+            const tier = document.getElementById('pay-tier-select').value;
+            const tx_hash = document.getElementById('pay-tx-hash').value;
+            const res = await apiPost({ action: 'submit_payment', tier, tx_hash });
+            showToast(res.message);
+            if (res.ok) {
+                document.getElementById('pay-tx-hash').value = '';
+                loadState();
+            }
+        }
+
+        async function adminPay(payment_id, approve) {
+            const action = approve ? 'admin_confirm_pay' : 'admin_reject_pay';
+            const res = await apiPost({ action, payment_id });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function adminWithdraw(withdraw_id, approve) {
+            const res = await apiPost({ action: 'admin_process_withdraw', withdraw_id, approve });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function adminCreatePromo() {
+            const code = document.getElementById('adm-promo-code').value;
+            const tier = document.getElementById('adm-promo-tier').value;
+            const days = document.getElementById('adm-promo-days').value;
+            const max_uses = document.getElementById('adm-promo-uses').value;
+            const res = await apiPost({ action: 'admin_create_promo', code, tier, days, max_uses });
+            showToast(res.message);
+            if (res.ok) document.getElementById('adm-promo-code').value = '';
+        }
+
+        async function adminUserMod(target_uid, sub_action) {
+            const res = await apiPost({ action: 'admin_user_mod', target_uid, sub_action });
+            showToast(res.message);
+            loadState();
+        }
+
+        async function adminBroadcast() {
+            const text = document.getElementById('admin-bc-text').value;
+            const res = await apiPost({ action: 'admin_broadcast', text });
+            showToast(res.message);
+            if (res.ok) document.getElementById('admin-bc-text').value = '';
+        }
+
+        calcBreakeven();
+        loadState(true);
+        setInterval(() => loadState(false), 15000);
+    </script>
+</body>
+</html>
